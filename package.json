@@ -1,0 +1,39 @@
+{
+  "name": "zkteco-lan-portal",
+  "version": "0.1.2",
+  "author": {
+    "name": "Ritesh Srivastava",
+    "email": "itsmeneel719@gmail.com"
+  },
+  "files": ["src", "public", "README.md", "LICENSE", ".npmignore"],
+  "description": "Local LAN web portal to discover ZKTeco devices and view users & attendance without port forwarding (improved attendance normalization).",
+  "keywords": [
+    "zkteco",
+    "biometric",
+    "attendance",
+    "lan",
+    "portal",
+    "zk",
+    "time-attendance"
+  ],
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "src/server.js",
+  "bin": {
+    "zkteco-lan": "src/cli.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "dev": "node src/cli.js --no-open --port 3717",
+    "lint": "node -c src/cli.js && node -c src/server.js && node -c src/zk.js"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "express": "^4.19.2",
+    "open": "^10.1.0",
+    "zk-attendance-sdk": "^2.1.0"
+  }
+}

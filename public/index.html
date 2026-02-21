@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>ZKTeco LAN Portal</title>
+  <style>
+    body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 0; background:#0b1020; color:#e7eaf3;}
+    a { color:#9bb3ff; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 18px; }
+    .card { background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.10); border-radius: 14px; padding: 14px; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; }
+    .col { flex:1 1 320px; }
+    .btn { background:#2b59ff; border:0; color:white; padding:10px 12px; border-radius:10px; cursor:pointer; font-weight:600; }
+    .btn.secondary { background: rgba(255,255,255,0.10); }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .input { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background: rgba(0,0,0,0.25); color:#e7eaf3; }
+    .muted { color: rgba(231,234,243,0.75); font-size: 13px; }
+    .tabs { display:flex; gap:8px; margin: 14px 0; flex-wrap:wrap; }
+    .tab { padding:8px 10px; border-radius: 10px; border:1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06); cursor:pointer; }
+    .tab.active { background: rgba(43,89,255,0.25); border-color: rgba(155,179,255,0.45); }
+    table { width:100%; border-collapse: collapse; overflow:hidden; border-radius: 12px; }
+    th, td { padding:10px 10px; border-bottom:1px solid rgba(255,255,255,0.10); text-align:left; font-size: 13px; vertical-align: top;}
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: rgba(231,234,243,0.75); }
+    .pill { display:inline-block; padding: 3px 8px; border-radius:999px; background: rgba(255,255,255,0.10); font-size:12px; }
+    .ok { color:#6ee7b7; }
+    .bad { color:#fca5a5; }
+    .footer { margin-top: 18px; font-size: 12px; color: rgba(231,234,243,0.65); }
+    .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2 style="margin:0 0 6px;">ZKTeco LAN Portal</h2>
+      <div class="muted">Discover devices on your LAN and view employees + attendance logs (no port forwarding).</div>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="discover">1) Discover</div>
+        <div class="tab" data-tab="users">2) Employees</div>
+        <div class="tab" data-tab="logs">3) Attendance</div>
+      </div>
+
+      <div id="status" class="muted" style="margin-bottom:12px;"></div>
+
+      <!-- DISCOVER -->
+      <div id="tab-discover">
+        <div class="grid2">
+          <div class="card" style="background:rgba(0,0,0,0.10)">
+            <h3 style="margin:0 0 10px;">Auto scan</h3>
+            <div class="muted" style="margin-bottom:10px;">
+              We’ll scan a <span class="pill">/24</span> subnet (254 IPs) for devices.
+            </div>
+
+            <label class="muted">Subnet prefix (example: 192.168.1)</label>
+            <input id="subnetPrefix" class="input" placeholder="Auto-detect..." />
+
+            <div class="row" style="margin-top:10px;">
+              <div class="col">
+                <label class="muted">Device port</label>
+                <input id="devicePortScan" class="input" value="4370" />
+              </div>
+              <div class="col">
+                <label class="muted">Timeout per IP (ms)</label>
+                <input id="timeoutScan" class="input" value="1200" />
+              </div>
+              <div class="col">
+                <label class="muted">Concurrency</label>
+                <input id="concurrencyScan" class="input" value="40" />
+              </div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <button class="btn" id="btnScan">Scan</button>
+              <button class="btn secondary" id="btnLoadNetwork" style="margin-left:8px;">Auto-detect</button>
+            </div>
+          </div>
+
+          <div class="card" style="background:rgba(0,0,0,0.10)">
+            <h3 style="margin:0 0 10px;">Manual connect</h3>
+            <label class="muted">Device IP</label>
+            <input id="manualIp" class="input" placeholder="192.168.1.106" />
+
+            <div class="row" style="margin-top:10px;">
+              <div class="col">
+                <label class="muted">Device port</label>
+                <input id="devicePortManual" class="input" value="4370" />
+              </div>
+              <div class="col">
+                <label class="muted">Timeout (ms)</label>
+                <input id="timeoutManual" class="input" value="5000" />
+              </div>
+              <div class="col">
+                <label class="muted">In-port (events)</label>
+                <input id="inportManual" class="input" value="5200" />
+              </div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <button class="btn" id="btnConnect">Connect</button>
+            </div>
+
+            <div id="connectedBox" style="margin-top:12px; display:none;" class="muted">
+              <div><span class="pill ok">Connected</span> <span id="connectedIp"></span></div>
+              <pre id="connectedInfo" style="white-space:pre-wrap; margin:10px 0 0; background:rgba(0,0,0,0.25); padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,0.10);"></pre>
+            </div>
+
+            <div id="errorBox" style="margin-top:12px; display:none;" class="muted bad"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;" class="card">
+          <h3 style="margin:0 0 10px;">Scan results</h3>
+          <div id="scanResults" class="muted">No scan yet.</div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div id="tab-users" style="display:none;">
+        <div class="card" style="background:rgba(0,0,0,0.10)">
+          <div class="row">
+            <div class="col">
+              <label class="muted">Connected IP</label>
+              <input id="usersIp" class="input" placeholder="Use Connect tab first" />
+            </div>
+            <div class="col">
+              <label class="muted">Port</label>
+              <input id="usersPort" class="input" value="4370" />
+            </div>
+            <div class="col">
+              <label class="muted">In-port</label>
+              <input id="usersInport" class="input" value="5200" />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button class="btn" id="btnLoadUsers">Load Employees</button>
+            <span id="usersMeta" class="muted" style="margin-left:10px;"></span>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;" class="card">
+          <div id="usersTable" class="muted">No data.</div>
+        </div>
+      </div>
+
+      <!-- LOGS -->
+      <div id="tab-logs" style="display:none;">
+        <div class="card" style="background:rgba(0,0,0,0.10)">
+          <div class="row">
+            <div class="col">
+              <label class="muted">Connected IP</label>
+              <input id="logsIp" class="input" placeholder="Use Connect tab first" />
+            </div>
+            <div class="col">
+              <label class="muted">Port</label>
+              <input id="logsPort" class="input" value="4370" />
+            </div>
+            <div class="col">
+              <label class="muted">In-port</label>
+              <input id="logsInport" class="input" value="5200" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <div class="col">
+              <label class="muted">From (YYYY-MM-DD)</label>
+              <input id="fromDate" class="input" placeholder="2026-02-01" />
+            </div>
+            <div class="col">
+              <label class="muted">To (YYYY-MM-DD)</label>
+              <input id="toDate" class="input" placeholder="2026-02-21" />
+            </div>
+            <div class="col">
+              <label class="muted">Timeout (ms)</label>
+              <input id="timeoutLogs" class="input" value="12000" />
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <button class="btn" id="btnLoadLogs">Load Attendance</button>
+            <span id="logsMeta" class="muted" style="margin-left:10px;"></span>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;" class="card">
+          <div id="logsTable" class="muted">No data.</div>
+        </div>
+      </div>
+
+      <div class="footer">
+        Tip: if you want to open this UI on your phone, start with <span class="pill">--host 0.0.0.0</span> and then open your PC’s LAN IP + port.
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
